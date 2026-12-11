@@ -43,7 +43,7 @@ nav ul a{opacity:.7}nav ul a:hover{opacity:1;color:var(--red)}
 .stamp{position:absolute;right:6vw;top:22vh;z-index:3;font-family:'Special Elite';color:var(--red);border:4px solid var(--red);padding:10px 22px;font-size:clamp(22px,3vw,40px);letter-spacing:.12em;transform:rotate(-12deg);opacity:.85;mix-blend-mode:screen}
 .stamp small{display:block;font-size:.38em;letter-spacing:.3em;text-align:center}
 /* SECTION */
-section{padding:110px 6vw;position:relative}
+section{padding:110px 6vw;position:relative;scroll-margin-top:40px}
 .sh{display:flex;align-items:baseline;gap:18px;margin-bottom:44px;border-bottom:1px solid var(--line);padding-bottom:16px;flex-wrap:wrap}
 .sh .n{font-family:'IBM Plex Mono';color:var(--red);font-size:13px;letter-spacing:.2em}
 .sh h2{font-family:'Anton';font-size:clamp(40px,6vw,72px);line-height:1;letter-spacing:.02em}
@@ -98,6 +98,19 @@ section{padding:110px 6vw;position:relative}
 .card .en{font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.12em;color:#6d675c}
 .card .ro{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;border-top:1px dashed #00000033;padding-top:7px;color:#3a3630}
 .card .ro b{color:var(--red2)}
+/* STAFF */
+.lead{color:#bdb8ae;margin:-20px 0 34px;font-size:15px}
+.sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.badge{background:#121416;border:1px solid #2c3436;cursor:pointer;position:relative;transition:.25s;overflow:hidden}
+.badge:hover{transform:translateY(-6px);border-color:var(--teal)}
+.badge .hd{display:flex;justify-content:space-between;padding:9px 12px;font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.15em;color:var(--teal);border-bottom:1px solid #2c3436}
+.badge .ph{aspect-ratio:3/4;overflow:hidden;background:#000}
+.badge .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.badge .bd{padding:12px 14px 16px}
+.badge h4{font-family:'Nanum Myeongjo';font-weight:800;font-size:19px;line-height:1.25}
+.badge .en{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.12em;color:var(--mute)}
+.badge .po{margin-top:8px;display:inline-block;font-size:12px;background:var(--teal);color:#0b0b0c;font-weight:700;padding:1px 8px}
+.badge .lvl{position:absolute;right:10px;top:42px;font-family:'Special Elite';font-size:13px;color:var(--teal);border:2px solid var(--teal);padding:0 7px;transform:rotate(-8deg);background:#0b0b0caa}
 /* MODAL */
 .mo{position:fixed;inset:0;z-index:100;background:#000000d9;display:none;overflow:auto;padding:40px 20px}
 .mo.on{display:block}
@@ -142,6 +155,7 @@ footer{padding:60px 6vw 80px;border-top:1px solid var(--line);font-family:'IBM P
 .reveal{opacity:0;transform:translateY(24px);transition:1s cubic-bezier(.2,.7,.2,1)}
 .reveal.in{opacity:1;transform:none}
 @media(max-width:900px){
+ .sgrid{grid-template-columns:repeat(2,1fr);gap:12px}
  nav ul{display:none}
  .proto{grid-template-columns:1fr 1fr}.rules{grid-template-columns:1fr}
  .mapwrap{grid-template-columns:1fr}
@@ -158,7 +172,7 @@ footer{padding:60px 6vw 80px;border-top:1px solid var(--line);font-family:'IBM P
 </style>
 </head>
 <body>
-<nav><div class="logo">BLACK<b>TUSK</b></div><ul><li><a href="#protocol">PROTOCOL</a></li><li><a href="#island">ISLAND</a></li><li><a href="#dossier">DOSSIER</a></li></ul></nav>
+<nav><div class="logo">BLACK<b>TUSK</b></div><ul><li><a href="#protocol">PROTOCOL</a></li><li><a href="#island">ISLAND</a></li><li><a href="#staff">PERSONNEL</a></li><li><a href="#dossier">INMATES</a></li></ul></nav>
 
 <header class="hero">
  <div class="bg"></div>
@@ -196,8 +210,14 @@ footer{padding:60px 6vw 80px;border-top:1px solid var(--line);font-family:'IBM P
  </div>
 </section>
 
+<section id="staff">
+ <div class="sh reveal"><span class="n">03 /</span><h2>PERSONNEL</h2><span class="k">직원 파일 5</span></div>
+ <p class="lead reveal">손목 단말기 하나로 섬을 쥔 다섯 명. 해독제는 동행 직원만 하나씩 가진다.</p>
+ <div class="sgrid" id="sgrid"></div>
+</section>
+
 <section id="dossier">
- <div class="sh reveal"><span class="n">03 /</span><h2>DOSSIER</h2><span class="k">인물 파일 30</span></div>
+ <div class="sh reveal"><span class="n">04 /</span><h2>INMATES</h2><span class="k">수감자 파일 25</span></div>
  <div class="tabs" id="tabs"></div>
  <div class="grid" id="grid"></div>
 </section>
@@ -222,10 +242,12 @@ function zone(i){const z=Z[i];document.querySelectorAll('.pin').forEach((p,j)=>p
  $('#zp').querySelectorAll('.chip').forEach(e=>e.onclick=()=>open(+e.dataset.k));}
 zone(1);
 // tabs + grid
-const zs=['전체',...Z.map(z=>z.id)];
+const zs=['전체',...Z.map(z=>z.id).filter(z=>z!=='직원')];
+$('#sgrid').innerHTML=C.map((c,i)=>[c,i]).filter(([c])=>c.z==='직원').map(([c,i])=>'<div class="badge" data-k="'+i+'"><div class="hd"><span>BLACKTUSK STAFF</span><span>'+c.no+'</span></div><div class="ph"><img loading="lazy" src="'+pic(c)+'" alt=""></div>'+(c.reveal?'<span class="lvl">CLEARED</span>':'<span class="lvl" style="color:var(--red);border-color:var(--red)">REDACTED</span>')+'<div class="bd"><h4>'+c.ko+'</h4><div class="en">'+c.en+'</div><span class="po">'+c.role+'</span></div></div>').join('');
+$('#sgrid').querySelectorAll('.badge').forEach(e=>e.onclick=()=>open(+e.dataset.k));
 $('#tabs').innerHTML=zs.map((z,i)=>'<button class="'+(i?'':'on')+'">'+z+'</button>').join('');
 $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#tabs').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');grid(b.textContent)});
-function grid(f){$('#grid').innerHTML=C.map((c,i)=>[c,i]).filter(([c])=>f==='전체'||c.z===f).map(([c,i])=>'<div class="card" data-k="'+i+'"><div class="ph"><img loading="lazy" src="'+pic(c)+'" alt=""><span class="no">'+c.no+'</span>'+st(c)+'</div><div class="bd"><h4>'+c.ko+'</h4><div class="en">'+c.en+'</div><div class="ro"><span>'+c.z+'</span><b>'+c.role+'</b></div></div></div>').join('');
+function grid(f){$('#grid').innerHTML=C.map((c,i)=>[c,i]).filter(([c])=>c.z!=='직원'&&(f==='전체'||c.z===f)).map(([c,i])=>'<div class="card" data-k="'+i+'"><div class="ph"><img loading="lazy" src="'+pic(c)+'" alt=""><span class="no">'+c.no+'</span>'+st(c)+'</div><div class="bd"><h4>'+c.ko+'</h4><div class="en">'+c.en+'</div><div class="ro"><span>'+c.z+'</span><b>'+c.role+'</b></div></div></div>').join('');
  $('#grid').querySelectorAll('.card').forEach(e=>e.onclick=()=>open(+e.dataset.k));}
 grid('전체');
 // hexagon
