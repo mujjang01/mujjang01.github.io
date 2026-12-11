@@ -72,6 +72,7 @@ section{padding:110px 6vw;position:relative;scroll-margin-top:40px}
 .pin.on span{border-color:var(--red);color:#fff}
 .pin.staff i{background:var(--teal)}
 .zp{background:var(--paper);color:#1a1816;padding:26px 24px 22px;position:relative;min-height:100%}
+.zsec{padding-top:70px}.zsec+.zsec{border-top:1px solid #1c1c1f}
 .zp .zt{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.2em;color:#6d675c}
 .zp h3{font-family:'Nanum Myeongjo';font-weight:800;font-size:32px;line-height:1.2;margin:4px 0 10px}
 .zp p{font-size:14px;margin-bottom:18px}
@@ -172,7 +173,7 @@ footer{padding:60px 6vw 80px;border-top:1px solid var(--line);font-family:'IBM P
 </style>
 </head>
 <body>
-<nav><div class="logo">BLACK<b>TUSK</b></div><ul><li><a href="#protocol">PROTOCOL</a></li><li><a href="#island">ISLAND</a></li><li><a href="#staff">PERSONNEL</a></li><li><a href="#dossier">INMATES</a></li></ul></nav>
+<nav><div class="logo">BLACK<b>TUSK</b></div><ul><li><a href="#protocol">PROTOCOL</a></li><li><a href="#island">ISLAND</a></li><li><a href="#staff">PERSONNEL</a></li><li><a href="#zones">INMATES</a></li></ul></nav>
 
 <header class="hero">
  <div class="bg"></div>
@@ -216,11 +217,7 @@ footer{padding:60px 6vw 80px;border-top:1px solid var(--line);font-family:'IBM P
  <div class="sgrid" id="sgrid"></div>
 </section>
 
-<section id="dossier">
- <div class="sh reveal"><span class="n">04 /</span><h2>INMATES</h2><span class="k">수감자 파일 25</span></div>
- <div class="tabs" id="tabs"></div>
- <div class="grid" id="grid"></div>
-</section>
+<div id="zones"></div>
 
 <footer><span>BLACKTUSK CORRECTIONAL FACILITY — INTERNAL USE ONLY</span><span>무단 열람 시 초커가 채워집니다</span></footer>
 
@@ -242,14 +239,12 @@ function zone(i){const z=Z[i];document.querySelectorAll('.pin').forEach((p,j)=>p
  $('#zp').querySelectorAll('.chip').forEach(e=>e.onclick=()=>open(+e.dataset.k));}
 zone(1);
 // tabs + grid
-const zs=['전체',...Z.map(z=>z.id).filter(z=>z!=='직원')];
 $('#sgrid').innerHTML=C.map((c,i)=>[c,i]).filter(([c])=>c.z==='직원').map(([c,i])=>'<div class="badge" data-k="'+i+'"><div class="hd"><span>BLACKTUSK STAFF</span><span>'+c.no+'</span></div><div class="ph"><img loading="lazy" src="'+pic(c)+'" alt=""></div>'+(c.reveal?'<span class="lvl">CLEARED</span>':'<span class="lvl" style="color:var(--red);border-color:var(--red)">REDACTED</span>')+'<div class="bd"><h4>'+c.ko+'</h4><div class="en">'+c.en+'</div><span class="po">'+c.role+'</span></div></div>').join('');
 $('#sgrid').querySelectorAll('.badge').forEach(e=>e.onclick=()=>open(+e.dataset.k));
-$('#tabs').innerHTML=zs.map((z,i)=>'<button class="'+(i?'':'on')+'">'+z+'</button>').join('');
-$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#tabs').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');grid(b.textContent)});
-function grid(f){$('#grid').innerHTML=C.map((c,i)=>[c,i]).filter(([c])=>c.z!=='직원'&&(f==='전체'||c.z===f)).map(([c,i])=>'<div class="card" data-k="'+i+'"><div class="ph"><img loading="lazy" src="'+pic(c)+'" alt=""><span class="no">'+c.no+'</span>'+st(c)+'</div><div class="bd"><h4>'+c.ko+'</h4><div class="en">'+c.en+'</div><div class="ro"><span>'+c.z+'</span><b>'+c.role+'</b></div></div></div>').join('');
- $('#grid').querySelectorAll('.card').forEach(e=>e.onclick=()=>open(+e.dataset.k));}
-grid('전체');
+const ZE={'격리동':'ISOLATION WARD','폐성당':'RUINED CATHEDRAL','정글':'THE JUNGLE','폐리조트':'ABANDONED RESORT','마을':'THE VILLAGE','항구':'THE HARBOR','옛 군사기지':'OLD MILITARY BASE'};
+const card=(c,i)=>'<div class="card" data-k="'+i+'"><div class="ph"><img loading="lazy" src="'+pic(c)+'" alt=""><span class="no">'+c.no+'</span>'+st(c)+'</div><div class="bd"><h4>'+c.ko+'</h4><div class="en">'+c.en+'</div><div class="ro"><span>'+c.age.replace('*','')+(c.age==='?'?'':'세')+' · '+c.h+'cm</span><b>'+c.role+'</b></div></div></div>';
+$('#zones').innerHTML=Z.filter(z=>z.id!=='직원').map((z,n)=>{const m=C.map((c,i)=>[c,i]).filter(([c])=>c.z===z.id);return '<section class="zsec" id="z'+n+'"><div class="sh reveal"><span class="n">'+String(n+4).padStart(2,'0')+' /</span><h2>'+(ZE[z.id]||z.en)+'</h2><span class="k">'+z.id+' · '+m.length+'인</span></div><p class="lead reveal">'+z.d+'</p><div class="grid">'+m.map(([c,i])=>card(c,i)).join('')+'</div></section>';}).join('');
+document.querySelectorAll('#zones .card').forEach(e=>e.onclick=()=>open(+e.dataset.k));
 // hexagon
 function hex(v){const W=300,cx=150,cy=150,R=108;const pt=(i,r)=>{const a=-Math.PI/2+i*Math.PI/3;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
  let s='<svg viewBox="0 0 300 300">';
